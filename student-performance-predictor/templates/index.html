@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="split">
+  <div class="intro">
+    <h1>Find out where a student is heading, while there is still time to change it.</h1>
+    <p>Enter four numbers about a student's habits. The model compares them with 300 past students and predicts Low, Average or High performance, with advice on what to improve.</p>
+  </div>
+
+  <form id="predict-form" class="panel" method="post" action="/predict" novalidate>
+    {% if errors.form %}<p class="alert" role="alert">{{ errors.form }}</p>{% endif %}
+
+    <div class="field">
+      <label for="name">Student name</label>
+      <input id="name" name="name" type="text" maxlength="60" autocomplete="off" value="{{ values.get('name', '') }}" required>
+      <small class="error" data-for="name">{{ errors.name or '' }}</small>
+    </div>
+
+    {% set fields = [
+      ('previous_score', 'Previous exam score (%)', '0 to 100', 1, 100),
+      ('attendance', 'Attendance (%)', '0 to 100', 1, 100),
+      ('study_hours', 'Daily study hours', '0 to 24', 0.5, 24),
+      ('assignment_completion', 'Assignments completed (%)', '0 to 100', 1, 100)] %}
+    {% for key, label, hint, step, max in fields %}
+    <div class="field">
+      <label for="{{ key }}">{{ label }}</label>
+      <input id="{{ key }}" name="{{ key }}" type="number" inputmode="decimal" min="0" max="{{ max }}" step="any" placeholder="{{ hint }}" value="{{ values.get(key, '') }}" required>
+      <small class="error" data-for="{{ key }}">{{ errors[key] or '' }}</small>
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn">Predict performance</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/js/validation.js"></script>{% endblock %}

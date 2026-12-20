@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ r.student.name }}: {{ r.level }} performance{% endblock %}
+{% block content %}
+<section class="result {{ r.level|lower }}">
+  <div>
+    <p class="who">{{ r.student.name }}</p>
+    <h1><span class="level">{{ r.level }}</span> performance predicted</h1>
+    <p class="lead">{{ r.lead }}</p>
+  </div>
+  <div class="meter" aria-label="Prediction probabilities">
+    {% for label in ['Low', 'Average', 'High'] %}
+    <div class="row">
+      <span>{{ label }}</span>
+      <div class="bar"><i class="{{ label|lower }}" style="width: {{ r.probabilities.get(label, 0) }}%"></i></div>
+      <b>{{ r.probabilities.get(label, 0) }}%</b>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="grid">
+  <div class="panel">
+    <h2>Student information</h2>
+    <dl class="facts">
+      <dt>Previous exam score</dt><dd>{{ '%g'|format(r.student.previous_score) }}%</dd>
+      <dt>Attendance</dt><dd>{{ '%g'|format(r.student.attendance) }}%</dd>
+      <dt>Daily study hours</dt><dd>{{ '%g'|format(r.student.study_hours) }} h</dd>
+      <dt>Assignments completed</dt><dd>{{ '%g'|format(r.student.assignment_completion) }}%</dd>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h2>How to improve</h2>
+    <ul class="tips">{% for t in r.tips %}<li>{{ t }}</li>{% endfor %}</ul>
+  </div>
+
+  <div class="panel wide">
+    <h2>Compared with past students</h2>
+    <p class="note">Percent of the maximum for each habit. Study hours are scaled against 6 hours a day.</p>
+    <div class="chart tall"><canvas id="compareChart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h2>Prediction confidence</h2>
+    <div class="chart"><canvas id="probChart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h2>Study hours by group</h2>
+    <p class="note">Average daily hours of past students in each group, and this student.</p>
+    <div class="chart"><canvas id="hoursChart"></canvas></div>
+  </div>
+</section>
+
+<p class="again"><a class="btn" href="/">Predict another student</a></p>
+{% endblock %}
+{% block scripts %}
+<script id="data" type="application/json">{{ {'student': r.student, 'averages': r.averages, 'targets': r.targets, 'probabilities': r.probabilities, 'level': r.level}|tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/js/charts.js"></script>
+{% endblock %}
